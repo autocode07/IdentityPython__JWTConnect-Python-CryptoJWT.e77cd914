@@ -27,15 +27,13 @@ class RSAEncrypter(Encrypter):
         )
 
     def decrypt(self, ciphertext, key, sign_padding="pkcs1_padding"):
-        _chosen_hash = hashes.SHA1
         if sign_padding == "pkcs1_padding":
             _padding = padding.PKCS1v15
             return key.decrypt(ciphertext, _padding())
         elif sign_padding == "pkcs1_oaep_padding":
-            _padding = padding.OAEP
+            pass
         elif sign_padding == "pkcs1_oaep_256_padding":
             _padding = padding.OAEP
-            _chosen_hash = hashes.SHA256
         else:
             raise Exception("Unsupported padding")
 
