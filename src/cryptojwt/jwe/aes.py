@@ -84,16 +84,18 @@ class AES_CBCEncrypter(Encrypter):
 
 class AES_GCMEncrypter(Encrypter):
     def __init__(self, bit_length=0, key=None):
-        Encrypter.__init__(self)
-        if key:
-            self.key = AESGCM(key)
-        elif bit_length:
-            if bit_length not in [128, 192, 256]:
-                raise UnsupportedBitLength(bit_length)
-
-            self.key = AESGCM(AESGCM.generate_key(bit_length=bit_length))
-        else:
-            raise ValueError("Need key or key bit length")
+        """Initialize AES-GCM Encrypter with optional key length and key"""
+        if not key:
+            # Use 256-bit key by default if no specific bit length specified
+            bit_length = bit_length if bit_length > 0 else 32
+            key = os.urandom(bit_length)
+    
+        # Validate key length
+        if len(key) not in [16, 24, 32]:
+            raise UnsupportedBitLength(f"Key length {len(key) * 8} bits not supported")
+    
+        # Create AESGCM key object for encryption/decryption
+        self.key = AESGCM(key)
 
     def encrypt(self, msg, iv="", auth_data=None):
         """
