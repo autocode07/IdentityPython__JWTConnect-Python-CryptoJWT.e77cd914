@@ -207,15 +207,24 @@ class JWE(JWx):
         return alg2keytype(alg)
 
 
-def factory(token, alg="", enc=""):
-    try:
-        _jwt = JWEnc().unpack(token, alg=alg, enc=enc)
-    except KeyError:
-        return None
-
-    if _jwt.is_jwe():
-        _jwe = JWE()
-        _jwe.jwt = _jwt
-        return _jwe
-    else:
-        return None
+def factory(token, alg='', enc=''):
+    """
+    Factory method to create a JWE instance.
+    
+    :param token: The JWE token to be processed (optional)
+    :param alg: The encryption algorithm (optional)
+    :param enc: The encryption method (optional)
+    :return: A JWE instance configured with the provided parameters
+    """
+    jwe = JWE()
+    
+    if token:
+        jwe.jwt = JWEnc().unpack(token)
+    
+    if alg:
+        jwe['alg'] = alg
+    
+    if enc:
+        jwe['enc'] = enc
+    
+    return jwe
