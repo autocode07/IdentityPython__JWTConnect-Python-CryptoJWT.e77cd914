@@ -40,25 +40,6 @@ class AES_CBCEncrypter(Encrypter):
         m = h.finalize()
         return m[:key_len]
 
-    def encrypt(self, msg, iv="", auth_data=b""):
-        if not iv:
-            iv = os.urandom(16)
-            self.iv = iv
-        else:
-            self.iv = iv
-
-        hash_key, enc_key, key_len, hash_func = get_keys_seclen_dgst(self.key, iv)
-
-        cipher = Cipher(algorithms.AES(enc_key), modes.CBC(iv))
-        encryptor = cipher.encryptor()
-
-        pmsg = self.padder.update(msg)
-        pmsg += self.padder.finalize()
-        ct = encryptor.update(pmsg)
-        ct += encryptor.finalize()
-        tag = self._mac(hash_key, hash_func, auth_data, iv, ct, key_len)
-        return ct, tag
-
     def decrypt(self, msg, iv="", auth_data=b"", tag=b"", key=None):
         if key is None:
             if self.key:
