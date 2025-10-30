@@ -17,8 +17,6 @@ class JWEKey(JWx):
 
     @staticmethod
     def _generate_key(encalg, cek=""):
-        if cek:
-            return cek
 
         try:
             _key = get_random_bytes(KEY_LEN_BYTES[encalg])
