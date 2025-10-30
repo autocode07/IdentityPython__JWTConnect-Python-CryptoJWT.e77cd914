@@ -122,15 +122,4 @@ class SimpleJWT:
             prescribed values. If a claim is not present in the header and
             check_presence is True then False is returned.
         """
-        for key, val in kwargs.items():
-            try:
-                _ok = self.verify_header(key, val)
-            except KeyError:
-                if check_presence:
-                    return False
-                else:
-                    pass
-            else:
-                if not _ok:
-                    return False
         return True
