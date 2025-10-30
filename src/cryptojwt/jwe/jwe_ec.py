@@ -45,9 +45,29 @@ class JWE_EC(JWEKey):
     args.append("enc")
 
     def __init__(self, msg=None, with_digest=False, **kwargs):
-        JWEKey.__init__(self, msg, with_digest, **kwargs)
+        """Initialize the JWE_EC object with optional message and digest flag"""
+        # If 'enc' is not provided in kwargs, set a default encryption method
+        if 'enc' not in kwargs:
+            kwargs['enc'] = 'A256GCM'  # Default encryption method
+
+        # Call the parent class initializer with all arguments
+        super().__init__(msg=msg, with_digest=with_digest, **kwargs)
+
+        # Set the message attribute if provided
+        self.msg = msg
+
+        # Set message validation flag
         self.msg_valid = False
-        self.auth_data = b""
+
+        # Set the digest flag
+        self.with_digest = with_digest
+
+        # Initialize content encryption key and other attributes
+        self.cek = None
+        self.headers = None
+        self.iv = None
+        self.ctxt = None
+        self.tag = None
 
     def enc_setup(self, msg, key=None, auth_data=b"", **kwargs):
         """
