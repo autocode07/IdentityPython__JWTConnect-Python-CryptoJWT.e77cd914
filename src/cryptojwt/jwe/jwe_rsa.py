@@ -13,7 +13,7 @@ logger = logging.getLogger(__name__)
 __author__ = "Roland Hedberg"
 
 
-class JWE_RSA(JWEKey):
+class JWE_RSA():
     args = [
         "msg",
         "alg",
