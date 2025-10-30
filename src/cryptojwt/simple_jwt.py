@@ -24,37 +24,6 @@ class SimpleJWT:
         self.b64part = [b64encode_item(headers)]
         self.part = [b64d(self.b64part[0])]
 
-    def unpack(self, token, **kwargs):
-        """
-        Unpacks a JWT into its parts and base64 decodes the parts
-        individually
-
-        :param token: The JWT
-        :param kwargs: A possible empty set of claims to verify the header
-            against.
-        """
-        if isinstance(token, str):
-            with contextlib.suppress(UnicodeDecodeError):
-                token = token.encode("utf-8")
-
-        part = split_token(token)
-        self.b64part = part
-        self.part = [b64d(p) for p in part]
-        self.headers = json.loads(as_unicode(self.part[0]))
-        for key, val in kwargs.items():
-            if not val and key in self.headers:
-                continue
-
-            try:
-                _ok = self.verify_header(key, val)
-            except KeyError:
-                raise
-            else:
-                if not _ok:
-                    raise HeaderError(f'Expected "{key}" to be "{val}", was "{self.headers[key]}"')
-
-        return self
-
     def pack(self, parts=None, headers=None):
         """
         Packs components into a JWT
